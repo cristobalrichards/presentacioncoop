@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coopeuch — Estrategia Comercial | Wird</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy: #1B1464;
+  --navy-deep: #110E42;
+  --mint: #2EEAA3;
+  --white: #FFFFFF;
+  --black: #1A1A2E;
+  --gray-100: #F5F6FA;
+  --gray-200: #E8EAF0;
+  --gray-400: #9CA3AF;
+  --gray-600: #6B7280;
+  --red-soft: #FF6B6B;
+  --font: 'Plus Jakarta Sans', -apple-system, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  background: var(--navy-deep);
+  color: var(--black);
+}
+
+/* ─── NAV SIDEBAR ─── */
+.nav-sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 270px;
+  background: var(--navy-deep);
+  z-index: 100;
+  display: flex; flex-direction: column;
+  padding: 32px 0;
+  transform: translateX(-270px);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  border-right: 1px solid rgba(46, 234, 163, 0.1);
+}
+.nav-sidebar.open { transform: translateX(0); }
+.nav-sidebar .logo {
+  padding: 0 28px 28px;
+  font-size: 28px; font-weight: 800; color: var(--white);
+  letter-spacing: -0.5px;
+}
+.nav-sidebar .logo span { color: var(--mint); }
+.nav-chapters { flex: 1; overflow-y: auto; }
+.nav-chapter {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 28px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border-left: 3px solid transparent;
+}
+.nav-chapter:hover { background: rgba(255,255,255,0.04); }
+.nav-chapter.active {
+  background: rgba(46, 234, 163, 0.08);
+  border-left-color: var(--mint);
+}
+.nav-chapter .num {
+  font-size: 13px; font-weight: 700;
+  color: var(--mint);
+  min-width: 28px;
+}
+.nav-chapter .label {
+  font-size: 13.5px; font-weight: 500;
+  color: rgba(255,255,255,0.6);
+  transition: color 0.25s;
+}
+.nav-chapter.active .label { color: var(--white); font-weight: 600; }
+
+/* ─── MENU TOGGLE ─── */
+.menu-toggle {
+  position: fixed; left: 20px; top: 20px; z-index: 200;
+  width: 44px; height: 44px;
+  background: var(--navy);
+  border: 1px solid rgba(46,234,163,0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+}
+.menu-toggle:hover { background: rgba(27,20,100,0.9); border-color: var(--mint); }
+.menu-toggle svg { width: 20px; height: 20px; }
+.menu-toggle line { stroke: var(--white); stroke-width: 2; stroke-linecap: round; }
+
+/* ─── SLIDE COUNTER ─── */
+.slide-counter {
+  position: fixed; top: 22px; right: 28px; z-index: 150;
+  font-size: 13px; font-weight: 600;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 1px;
+  background: rgba(17,14,66,0.7);
+  padding: 5px 14px;
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(46,234,163,0.15);
+  transition: all 0.4s;
+}
+.slide-counter .current { color: var(--mint); font-weight: 700; }
+
+/* ─── PROGRESS BAR ─── */
+.progress-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  z-index: 150;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--mint), #00D4AA);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 0 2px 2px 0;
+}
+
+/* ─── SLIDES ─── */
+.slides-wrapper { width: 100%; height: 100%; position: relative; }
+.slide {
+  position: absolute; inset: 0;
+  display: flex;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  overflow: hidden;
+}
+.slide.active {
+  opacity: 1; transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* ─── SLIDE TYPES ─── */
+
+/* Cover */
+.slide-cover {
+  background: var(--navy);
+  color: var(--white);
+  padding: 80px 90px;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+}
+.slide-cover::after {
+  content: '';
+  position: absolute; right: 0; top: 0; bottom: 0; width: 42%;
+  background: linear-gradient(135deg, rgba(46,234,163,0.06), rgba(27,20,100,0.25));
+  clip-path: polygon(25% 0, 100% 0, 100% 100%, 0% 100%);
+}
+.slide-cover .wird-logo {
+  font-size: 34px; font-weight: 800;
+  position: absolute; top: 48px; left: 90px;
+  letter-spacing: -1px;
+}
+.slide-cover .wird-logo span { color: var(--mint); }
+.cover-title {
+  font-size: 52px; font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -2px;
+  max-width: 58%;
+  position: relative; z-index: 2;
+}
+.cover-sub {
+  font-size: 18px; font-weight: 500;
+  color: var(--mint);
+  margin-top: 14px;
+  letter-spacing: 0.3px;
+}
+.cover-line {
+  width: 110px; height: 4px;
+  background: var(--mint);
+  margin-top: 20px;
+  border-radius: 2px;
+}
+.geo-deco {
+  position: absolute; right: 70px; top: 50%; transform: translateY(-50%);
+  z-index: 1;
+}
+.geo-deco .circle {
+  width: 180px; height: 180px;
+  border: 2px solid rgba(46,234,163,0.2);
+  border-radius: 50%;
+  position: absolute; top: -140px; right: 20px;
+}
+.geo-deco .rect {
+  width: 120px; height: 140px;
+  border: 2px solid rgba(46,234,163,0.15);
+  position: absolute; top: 20px; right: 60px;
+}
+.geo-deco .diamond {
+  width: 70px; height: 70px;
+  border: 2px solid rgba(46,234,163,0.12);
+  transform: rotate(45deg);
+  position: absolute; top: 110px; right: -10px;
+}
+
+/* Section Divider */
+.slide-divider {
+  background: var(--navy);
+  color: var(--white);
+  padding: 0 90px;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.slide-divider .wird-logo {
+  font-size: 26px; font-weight: 800;
+  position: absolute; top: 44px; left: 90px;
+}
+.slide-divider .wird-logo span { color: var(--mint); }
+.divider-content { display: flex; flex-direction: column; }
+.section-num {
+  font-size: 130px; font-weight: 800;
+  color: var(--mint);
+  line-height: 1;
+  letter-spacing: -5px;
+}
+.section-title {
+  font-size: 44px; font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: -6px;
+}
+.geo-shapes {
+  position: absolute; right: -40px; top: 0; bottom: 0;
+  width: 300px; opacity: 0.2;
+}
+.geo-shapes svg { width: 100%; height: 100%; }
+
+/* Content */
+.slide-content {
+  background: var(--white);
+  color: var(--black);
+  padding: 44px 76px;
+  flex-direction: column;
+}
+.slide-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px;
+}
+.section-tag {
+  font-size: 12px; font-weight: 700;
+  text-transform: uppercase;
+  color: var(--navy);
+  letter-spacing: 2px;
+}
+.wird-mark {
+  font-size: 22px; font-weight: 800;
+  color: var(--navy-deep);
+  letter-spacing: -0.5px;
+}
+.wird-mark span { color: var(--mint); }
+.slide-content h2 {
+  font-size: 36px; font-weight: 800;
+  color: var(--navy-deep);
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 15px; font-weight: 400;
+  color: var(--gray-600);
+  line-height: 1.5;
+  margin-bottom: 28px;
+  max-width: 82%;
+}
+
+/* ─── COMPONENTS ─── */
+.highlight {
+  background: var(--mint);
+  color: var(--navy-deep);
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+.card {
+  background: var(--gray-100);
+  border-radius: 14px;
+  padding: 26px;
+  border: 1px solid var(--gray-200);
+}
+.card-dark {
+  background: var(--navy);
+  border-radius: 14px;
+  padding: 26px;
+  border: none;
+  color: var(--white);
+}
+.accent-dot {
+  width: 8px; height: 8px;
+  background: var(--mint);
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 8px;
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  flex: 1;
+}
+.two-col-wide {
+  display: grid;
+  grid-template-columns: 55% 42%;
+  gap: 36px;
+  flex: 1;
+}
+
+/* Metric cards */
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.metric-card {
+  background: var(--gray-100);
+  border-radius: 14px;
+  padding: 28px;
+  border: 1px solid var(--gray-200);
+  text-align: center;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.metric-big {
+  font-size: 56px;
+  font-weight: 800;
+  color: var(--mint);
+  letter-spacing: -2px;
+  line-height: 1;
+}
+.metric-unit {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--mint);
+}
+.metric-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-top: 6px;
+}
+
+/* Funnel visual */
+.funnel-container {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0;
+  flex: 1;
+}
+.funnel-step {
+  display: flex; align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 700;
+  color: var(--white);
+  transition: all 0.3s;
+  position: relative;
+}
+.funnel-arrow {
+  width: 0; height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 12px solid var(--mint);
+  margin: 6px 0;
+}
+
+/* Phase cards */
+.phase-row {
+  display: grid;
+  grid-template-columns: 1fr 40px 1fr;
+  gap: 0;
+  align-items: center;
+}
+.phase-card {
+  border-radius: 14px;
+  padding: 28px;
+  display: flex; flex-direction: column;
+}
+.phase-arrow-center {
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Table */
+.offer-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  font-size: 14px;
+}
+.offer-table thead th {
+  background: var(--navy);
+  color: var(--white);
+  padding: 16px 20px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.offer-table tbody td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gray-200);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.offer-table tbody tr:last-child td { border-bottom: none; }
+.offer-table tbody tr:nth-child(even) { background: var(--gray-100); }
+.offer-table tbody tr:nth-child(odd) { background: var(--white); }
+.offer-table .concept {
+  font-weight: 700;
+  color: var(--navy-deep);
+  white-space: nowrap;
+}
+
+/* Comparison bars */
+.compare-bars {
+  display: flex; flex-direction: column; gap: 16px;
+  width: 100%;
+}
+.compare-row {
+  display: flex; align-items: center; gap: 14px;
+}
+.compare-label {
+  font-size: 13px; font-weight: 700;
+  color: var(--navy-deep);
+  min-width: 70px;
+  text-align: right;
+}
+.compare-track {
+  flex: 1; height: 38px;
+  background: var(--gray-200);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.compare-fill {
+  height: 100%;
+  border-radius: 8px;
+  display: flex; align-items: center;
+  padding: 0 14px;
+  font-size: 16px; font-weight: 800;
+  color: var(--white);
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.compare-fill.mint { background: var(--mint); color: var(--navy-deep); }
+.compare-fill.navy { background: var(--navy); }
+.compare-fill.gray { background: var(--gray-400); }
+
+/* Agenda */
+.agenda-grid {
+  display: flex; flex-direction: column; gap: 18px;
+  margin-top: 36px;
+  padding-left: 50px;
+}
+.agenda-item {
+  display: flex; align-items: center; gap: 18px;
+}
+.agenda-item .a-num {
+  font-size: 26px; font-weight: 800; color: var(--mint);
+  min-width: 48px;
+}
+.agenda-item .a-text {
+  font-size: 22px; font-weight: 600; color: var(--black);
+}
+
+/* Insight box */
+.insight-box {
+  background: var(--gray-100);
+  border-left: 3px solid var(--mint);
+  padding: 16px 20px;
+  border-radius: 0 10px 10px 0;
+  font-size: 14px; line-height: 1.55;
+  color: var(--gray-600);
+}
+.insight-box strong { color: var(--navy-deep); }
+
+/* Quote callout */
+.quote-callout {
+  background: var(--navy);
+  border-radius: 14px;
+  padding: 28px 32px;
+  color: var(--white);
+  font-size: 15px;
+  line-height: 1.6;
+  position: relative;
+  font-style: italic;
+}
+.quote-callout::before {
+  content: '"';
+  font-size: 60px;
+  font-weight: 800;
+  color: var(--mint);
+  position: absolute;
+  top: 8px; left: 20px;
+  line-height: 1;
+  font-style: normal;
+}
+.quote-callout .qt-text {
+  padding-left: 28px;
+}
+.quote-callout .qt-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mint);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  font-style: normal;
+}
+
+/* Value prop strip */
+.value-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.value-item {
+  text-align: center;
+  padding: 20px;
+  background: var(--gray-100);
+  border-radius: 12px;
+  border: 1px solid var(--gray-200);
+}
+.value-item .vi-icon {
+  width: 44px; height: 44px;
+  background: var(--navy);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px;
+}
+.value-item .vi-icon svg { width: 22px; height: 22px; }
+.value-item h4 {
+  font-size: 14px; font-weight: 700;
+  color: var(--navy-deep);
+  margin-bottom: 6px;
+}
+.value-item p {
+  font-size: 12.5px; line-height: 1.5;
+  color: var(--gray-600);
+}
+
+/* Fullscreen btn */
+.fs-btn {
+  position: fixed; bottom: 20px; right: 20px; z-index: 150;
+  width: 38px; height: 38px;
+  background: rgba(27,20,100,0.7);
+  border: 1px solid rgba(46,234,163,0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+  backdrop-filter: blur(8px);
+}
+.fs-btn:hover { background: var(--navy); border-color: var(--mint); }
+.fs-btn svg { width: 16px; height: 16px; fill: none; stroke: var(--white); stroke-width: 2; }
+
+/* Nav hint */
+.nav-hint {
+  position: fixed; bottom: 18px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 6px; z-index: 150;
+}
+.nav-hint .key {
+  width: 34px; height: 30px;
+  background: rgba(17,14,66,0.55);
+  border: 1px solid rgba(46,234,163,0.12);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.nav-hint .key svg { width: 12px; height: 12px; stroke: rgba(255,255,255,0.45); fill: none; stroke-width: 2; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.slide.active .anim { animation: fadeInUp 0.55s ease forwards; opacity: 0; }
+.slide.active .anim.d1 { animation-delay: 0.08s; }
+.slide.active .anim.d2 { animation-delay: 0.18s; }
+.slide.active .anim.d3 { animation-delay: 0.28s; }
+.slide.active .anim.d4 { animation-delay: 0.38s; }
+.slide.active .anim.d5 { animation-delay: 0.48s; }
+.slide.active .anim.d6 { animation-delay: 0.58s; }
+</style>
+</head>
+<body>
+
+<!-- Menu Toggle -->
+<button class="menu-toggle" onclick="toggleNav()" aria-label="Menu">
+  <svg viewBox="0 0 24 24">
+    <line x1="4" y1="6" x2="20" y2="6"/>
+    <line x1="4" y1="12" x2="20" y2="12"/>
+    <line x1="4" y1="18" x2="20" y2="18"/>
+  </svg>
+</button>
+
+<!-- Slide Counter -->
+<div class="slide-counter">
+  <span class="current" id="currentSlide">1</span> / <span id="totalSlides">12</span>
+</div>
+
+<!-- Progress Bar -->
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- Navigation Sidebar -->
+<nav class="nav-sidebar" id="navSidebar">
+  <div class="logo">wird<span>.</span></div>
+  <div class="nav-chapters" id="navChapters"></div>
+</nav>
+
+<!-- Fullscreen -->
+<button class="fs-btn" onclick="toggleFullscreen()" aria-label="Fullscreen">
+  <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+</button>
+
+<!-- Nav Hint -->
+<div class="nav-hint">
+  <div class="key"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+  <div class="key"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+</div>
+
+<!-- ═══════════════════════ SLIDES ═══════════════════════ -->
+<div class="slides-wrapper">
+
+<!-- SLIDE 1: COVER -->
+<div class="slide slide-cover active" data-chapter="0">
+  <div class="wird-logo anim d1">wird<span>.</span></div>
+  <div class="geo-deco">
+    <div class="circle"></div>
+    <div class="rect"></div>
+    <div class="diamond"></div>
+  </div>
+  <div style="position:relative;z-index:2">
+    <div style="font-size:16px;font-weight:600;color:rgba(255,255,255,0.55);margin-bottom:8px;letter-spacing:1.5px;text-transform:uppercase" class="anim d1">COOPEUCH × WIRD</div>
+    <div class="cover-title anim d2">Estrategia Comercial<br>para Escalamiento SaaS</div>
+    <div class="cover-line anim d3"></div>
+    <div class="cover-sub anim d4">Negociación 230 UF — Modelo de facturación y volumen</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: AGENDA -->
+<div class="slide slide-content" data-chapter="0">
+  <div class="slide-header anim d1">
+    <div></div>
+    <div class="wird-mark">wird<span>.</span></div>
+  </div>
+  <h2 class="anim d1" style="margin-top:32px">Agenda y contenido</h2>
+  <div class="agenda-grid">
+    <div class="agenda-item anim d2"><div class="a-num">01</div><div class="a-text">Embudo de Conversión</div></div>
+    <div class="agenda-item anim d3"><div class="a-num">02</div><div class="a-text">Eficiencia vs. Capacidad</div></div>
+    <div class="agenda-item anim d4"><div class="a-num">03</div><div class="a-text">Acelerador de Escalamiento</div></div>
+    <div class="agenda-item anim d5"><div class="a-num">04</div><div class="a-text">Oferta Comercial</div></div>
+  </div>
+</div>
+
+<!-- SLIDE 3: DIVIDER — Embudo -->
+<div class="slide slide-divider" data-chapter="1">
+  <div class="wird-logo anim d1">wird<span>.</span></div>
+  <div class="divider-content">
+    <div class="section-num anim d2">0.1</div>
+    <div class="section-title anim d3">EMBUDO DE<br>CONVERSIÓN</div>
+  </div>
+  <div class="geo-shapes">
+    <svg viewBox="0 0 300 840" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="240" cy="170" r="115" stroke="#2EEAA3" stroke-width="1.5"/>
+      <rect x="170" cy="340" width="120" height="150" stroke="#2EEAA3" stroke-width="1.5"/>
+      <circle cx="220" cy="580" r="38" stroke="#2EEAA3" stroke-width="1.5"/>
+      <polygon points="190,680 240,740 190,800 140,740" stroke="#2EEAA3" stroke-width="1.5" fill="none"/>
+    </svg>
+  </div>
+</div>
+
+<!-- SLIDE 4: Realidad del Funnel -->
+<div class="slide slide-content" data-chapter="1">
+  <div class="slide-header anim d1">
+    <div class="section-tag">EMBUDO DE CONVERSIÓN</div>
+    <div class="wird-mark">wird<span>.</span></div>
+  </div>
+  <h2 class="anim d1">La matemática del proceso</h2>
+  <div class="subtitle anim d2">Transparencia con el cliente sobre por qué se necesita más volumen de datos para alcanzar la meta.</div>
+  <div class="two-col" style="flex:1">
+    <div class="anim d3" style="display:flex;flex-direction:column;justify-content:center;gap:20px">
+      <!-- Funnel visual -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+        <div style="width:100%;max-width:400px;height:56px;background:var(--navy);border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:700;font-size:15px;letter-spacing:0.5px">
+          100,000 — 150,000 registros brutos
+        </div>
+        <div style="width:0;height:0;border-left:200px solid transparent;border-right:200px solid transparent;border-top:20px solid var(--navy)"></div>
+        <div style="width:70%;max-width:280px;height:48px;background:rgba(27,20,100,0.7);display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:600;font-size:14px;margin-top:-1px">
+          10% – 15% llega a validación
+        </div>
+        <div style="width:0;height:0;border-left:140px solid transparent;border-right:140px solid transparent;border-top:16px solid rgba(27,20,100,0.7)"></div>
+        <div style="width:45%;max-width:180px;height:52px;background:var(--mint);border-radius:0 0 10px 10px;display:flex;align-items:center;justify-content:center;color:var(--navy-deep);font-weight:800;font-size:16px;margin-top:-1px">
+          15,000 validados
+        </div>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--gray-600);margin-top:4px">Hito que realmente cuenta para Wird</div>
+    </div>
+    <div class="anim d4" style="display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div class="metric-row" style="grid-template-columns:1fr">
+        <div class="metric-card">
+          <div class="metric-big">15K</div>
+          <div class="metric-label">identidades validadas — meta MVP (3 meses)</div>
+        </div>
+      </div>
+      <div class="insight-box">
+        <strong>Realidad:</strong> De cada 1,000 registros, solo entre el 10% y 15% llega a la validación de identidad.
+      </div>
+      <div class="quote-callout">
+        <div class="qt-text">
+          <div class="qt-label">Gesto comercial</div>
+          Wird mantiene su tarifa SaaS de 230 UF, pero para garantizar el éxito del POC, solicitamos una apertura mayor de la base de datos para entregar los 15,000 leads calificados en tiempo récord.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: DIVIDER — Eficiencia -->
+<div class="slide slide-divider" data-chapter="2">
+  <div class="wird-logo anim d1">wird<span>.</span></div>
+  <div class="divider-content">
+    <div class="section-num anim d2">0.2</div>
+    <div class="section-title anim d3">EFICIENCIA VS.<br>CAPACIDAD</div>
+  </div>
+  <div class="geo-shapes">
+    <svg viewBox="0 0 300 840" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="240" cy="170" r="115" stroke="#2EEAA3" stroke-width="1.5"/>
+      <rect x="170" cy="340" width="120" height="150" stroke="#2EEAA3" stroke-width="1.5"/>
+      <circle cx="220" cy="580" r="38" stroke="#2EEAA3" stroke-width="1.5"/>
+      <polygon points="190,680 240,740 190,800 140,740" stroke="#2EEAA3" stroke-width="1.5" fill="none"/>
+    </svg>
+  </div>
+</div>
+
+<!-- SLIDE 6: Factor Twilio -->
+<div class="slide slide-content" data-chapter="2">
+  <div class="slide-header anim d1">
+    <div class="section-tag">EFICIENCIA VS. CAPACIDAD</div>
+    <div class="wird-mark">wird<span>.</span></div>
+  </div>
+  <h2 class="anim d1">El factor Twilio</h2>
+  <div class="subtitle anim d2">Wird absorbe el costo de telefonía externa para no frenar la operación de Coopeuch.</div>
+  <div class="two-col" style="flex:1">
+    <div class="anim d3" style="display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div class="card">
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px">
+          <span class="accent-dot"></span>
+          <div>
+            <strong style="font-size:15px;color:var(--navy-deep)">Retrasos en Dynamics</strong>
+            <p style="font-size:13px;line-height:1.55;color:var(--gray-600);margin-top:4px">El cliente tiene pendiente la integración con Dynamics. Wird implementó Twilio como alternativa para mantener la operación activa.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quote-callout">
+        <div class="qt-text">
+          <div class="qt-label">El gancho</div>
+          Estamos absorbiendo el costo de telefonía externa para no frenar su operación. Al entregarnos más datos ahora, maximizamos la infraestructura desplegada y compensamos la lentitud de Dynamics.
+        </div>
+      </div>
+    </div>
+    <div class="anim d4" style="display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div style="font-size:15px;font-weight:700;color:var(--navy-deep);margin-bottom:4px">Tasa de Aceptación — Wird vs. Mercado</div>
+      <div class="compare-bars">
+        <div class="compare-row">
+          <div class="compare-label">Wird</div>
+          <div class="compare-track">
+            <div class="compare-fill mint" style="width:64%"><span style="font-size:18px">6,4%</span></div>
+          </div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-label">Comp. A</div>
+          <div class="compare-track">
+            <div class="compare-fill navy" style="width:54%"><span style="font-size:15px">5,4%</span></div>
+          </div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-label">Comp. B</div>
+          <div class="compare-track">
+            <div class="compare-fill gray" style="width:39%"><span style="font-size:15px">3,9%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-dark" style="margin-top:8px;text-align:center">
+        <div style="font-size:13px;font-weight:700;color:var(--mint);margin-bottom:6px">IMPACTO DIRECTO</div>
+        <div style="font-size:14px;line-height:1.6;color:rgba(255,255,255,0.75)">Con más datos, ese <span class="highlight">6,4%</span> se traduce en <strong style="color:var(--white)">miles de millones de pesos</strong> en colocación de créditos para Coopeuch.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: DIVIDER — Acelerador -->
+<div class="slide slide-divider" data-chapter="3">
+  <div class="wird-logo anim d1">wird<span>.</span></div>
+  <div class="divider-content">
+    <div class="section-num anim d2">0.3</div>
+    <div class="section-title anim d3">ACELERADOR DE<br>ESCALAMIENTO</div>
+  </div>
+  <div class="geo-shapes">
+    <svg viewBox="0 0 300 840" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="240" cy="170" r="115" stroke="#2EEAA3" stroke-width="1.5"/>
+      <rect x="170" cy="340" width="120" height="150" stroke="#2EEAA3" stroke-width="1.5"/>
+      <circle cx="220" cy="580" r="38" stroke="#2EEAA3" stroke-width="1.5"/>
+      <polygon points="190,680 240,740 190,800 140,740" stroke="#2EEAA3" stroke-width="1.5" fill="none"/>
+    </svg>
+  </div>
+</div>
+
+<!-- SLIDE 8: Fases -->
+<div class="slide slide-content" data-chapter="3">
+  <div class="slide-header anim d1">
+    <div class="section-tag">ACELERADOR DE ESCALAMIENTO</div>
+    <div class="wird-mark">wird<span>.</span></div>
+  </div>
+  <h2 class="anim d1">Del MVP al BAU: El camino de 2 fases</h2>
+  <div class="subtitle anim d2">La subida a 230 UF es el "Pase de Abordaje" para la Fase 2.</div>
+  <div class="anim d3" style="flex:1;display:flex;flex-direction:column;gap:24px;justify-content:center">
+    <div class="phase-row">
+      <div class="phase-card card" style="border:2px solid var(--gray-200)">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div style="width:36px;height:36px;background:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mint);font-weight:800;font-size:14px">F1</div>
+          <div style="font-size:18px;font-weight:800;color:var(--navy-deep)">Fase 1 — Actual</div>
+        </div>
+        <div style="font-size:20px;font-weight:700;color:var(--mint);margin-bottom:8px">Calificación masiva</div>
+        <p style="font-size:14px;line-height:1.6;color:var(--gray-600)">Depuración de base de datos. Validación de identidades. Entrenamiento del modelo NLU de "Catalina" (IA). Periodo MVP con meta de 15,000 socios validados.</p>
+      </div>
+      <div class="phase-arrow-center">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </div>
+      <div class="phase-card card-dark">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div style="width:36px;height:36px;background:rgba(46,234,163,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mint);font-weight:800;font-size:14px">F2</div>
+          <div style="font-size:18px;font-weight:800;color:var(--white)">Fase 2 — Próxima</div>
+        </div>
+        <div style="font-size:20px;font-weight:700;color:var(--mint);margin-bottom:8px">Derivación inteligente</div>
+        <p style="font-size:14px;line-height:1.6;color:rgba(255,255,255,0.7)">Carros abandonados y derivación inteligente. Escalamiento a BAU (Business As Usual) en abril. Tarifa de 230 UF como modelo recurrente.</p>
+      </div>
+    </div>
+    <div class="quote-callout anim d4">
+      <div class="qt-text">
+        <div class="qt-label">Propuesta al cliente</div>
+        Para cerrar el ciclo del MVP y pasar al BAU en abril con 230 UF, necesitamos que Coopeuch aumente el flujo de datos diario. Esto asegura que "Catalina" (la IA) tenga volumen suficiente para optimizar su NLU y llegar a los 15,000 socios validados antes de lo previsto.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: DIVIDER — Oferta -->
+<div class="slide slide-divider" data-chapter="4">
+  <div class="wird-logo anim d1">wird<span>.</span></div>
+  <div class="divider-content">
+    <div class="section-num anim d2">0.4</div>
+    <div class="section-title anim d3">OFERTA<br>COMERCIAL</div>
+  </div>
+  <div class="geo-shapes">
+    <svg viewBox="0 0 300 840" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="240" cy="170" r="115" stroke="#2EEAA3" stroke-width="1.5"/>
+      <rect x="170" cy="340" width="120" height="150" stroke="#2EEAA3" stroke-width="1.5"/>
+      <circle cx="220" cy="580" r="38" stroke="#2EEAA3" stroke-width="1.5"/>
+      <polygon points="190,680 240,740 190,800 140,740" stroke="#2EEAA3" stroke-width="1.5" fill="none"/>
+    </svg>
+  </div>
+</div>
+
+<!-- SLIDE 10: KPIs -->
+<div class="slide slide-content" data-chapter="4">
+  <div class="slide-header anim d1">
+    <div class="section-tag">OFERTA COMERCIAL</div>
+    <div class="wird-mark">wird<span>.</span></div>
+  </div>
+  <h2 class="anim d1">Cifras clave de la propuesta</h2>
+  <div class="subtitle anim d2">Resumen ejecutivo de los indicadores y compromisos del modelo SaaS.</div>
+  <div class="anim d3" style="flex:1;display:flex;flex-direction:column;gap:24px;justify-content:center">
+    <div class="metric-row">
+      <div class="metric-card">
+        <div class="metric-big">230</div>
+        <div class="metric-unit">UF / mes</div>
+        <div class="metric-label">Tarifa MVP</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-big">15K</div>
+        <div class="metric-unit">identidades</div>
+        <div class="metric-label">Cuota objetivo validadas</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-big">6,4<span style="font-size:32px">%</span></div>
+        <div class="metric-unit">aceptación</div>
+        <div class="metric-label">Superior al mercado</div>
+      </div>
+    </div>
+    <div class="value-strip anim d4">
+      <div class="value-item">
+        <div class="vi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2EEAA3" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h4>Infraestructura 24/7</h4>
+        <p>Mantenimiento de plataforma, soporte IA y monitoreo continuo incluido.</p>
+      </div>
+      <div class="value-item">
+        <div class="vi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2EEAA3" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h4>Base depurada</h4>
+        <p>Lista para cierre comercial por ejecutivos de Coopeuch.</p>
+      </div>
+      <div class="value-item">
+        <div class="vi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2EEAA3" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <h4>ROI acelerado</h4>
+        <p>Mayor volumen de datos compensa retrasos de Dynamics y acelera retorno.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: Tabla resumen -->
+<div class="slide slide-content" data-chapter="4">
+  <div class="slide-header anim d1">
+    <div class="section-tag">OFERTA COMERCIAL</div>
+    <div class="wird-mark">wird<span>.</span></div>
+  </div>
+  <h2 class="anim d1">Resumen de la oferta comercial</h2>
+  <div class="subtitle anim d2">Detalle técnico y beneficio directo para Coopeuch en cada componente del acuerdo.</div>
+  <div class="anim d3" style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <table class="offer-table">
+      <thead>
+        <tr>
+          <th style="width:22%">Concepto</th>
+          <th style="width:38%">Detalle Técnico</th>
+          <th style="width:40%">Beneficio para Coopeuch</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="concept">Tarifa MVP</td>
+          <td><span class="highlight">230 UF</span> mensuales</td>
+          <td>Mantenimiento de infraestructura y soporte IA 24/7.</td>
+        </tr>
+        <tr>
+          <td class="concept">Cuota Objetivo</td>
+          <td><span class="highlight">15,000</span> identidades validadas</td>
+          <td>Base depurada lista para cierre comercial por ejecutivos.</td>
+        </tr>
+        <tr>
+          <td class="concept">Requerimiento</td>
+          <td>Incremento en volumen de registros</td>
+          <td>Acelerar el ROI del proyecto y compensar la falta de Dynamics.</td>
+        </tr>
+        <tr>
+          <td class="concept">Valor Agregado</td>
+          <td>Tasa de aceptación superior (<span class="highlight">6,4%</span>)</td>
+          <td>Mejor performance que el promedio del mercado (5,4% y 3,9%).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SLIDE 12: CIERRE -->
+<div class="slide slide-cover" data-chapter="4" style="justify-content:center;align-items:center;padding:0">
+  <div class="wird-logo anim d1" style="top:48px;left:90px">wird<span>.</span></div>
+  <div class="geo-deco">
+    <div class="circle"></div>
+    <div class="rect"></div>
+    <div class="diamond"></div>
+  </div>
+  <div style="text-align:center;position:relative;z-index:2;max-width:680px">
+    <div style="font-size:80px;font-weight:800;color:var(--mint);letter-spacing:-3px;line-height:1" class="anim d2">230 UF</div>
+    <div style="font-size:36px;font-weight:800;color:var(--white);letter-spacing:-1.5px;margin-top:16px;line-height:1.15" class="anim d3">El pase de abordaje<br>hacia la Fase 2</div>
+    <div style="width:80px;height:4px;background:var(--mint);margin:24px auto;border-radius:2px" class="anim d4"></div>
+    <div style="font-size:16px;color:rgba(255,255,255,0.6);line-height:1.6;max-width:480px;margin:0 auto" class="anim d5">Más datos hoy = 15,000 socios validados antes de lo previsto.<br>BAU en abril. Modelo SaaS intacto.</div>
+  </div>
+</div>
+
+</div><!-- /slides-wrapper -->
+
+<script>
+const chapters = [
+  { name: 'Portada', slides: [0, 1] },
+  { name: 'Embudo de Conversión', slides: [2, 3] },
+  { name: 'Eficiencia vs. Capacidad', slides: [4, 5] },
+  { name: 'Acelerador de Escalamiento', slides: [6, 7] },
+  { name: 'Oferta Comercial', slides: [8, 9, 10, 11] }
+];
+
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+const totalSlides = slides.length;
+document.getElementById('totalSlides').textContent = totalSlides;
+
+const navContainer = document.getElementById('navChapters');
+chapters.forEach((ch, i) => {
+  const el = document.createElement('div');
+  el.className = 'nav-chapter';
+  el.innerHTML = `<span class="num">0${i}</span><span class="label">${ch.name}</span>`;
+  el.addEventListener('click', () => { goToSlide(ch.slides[0]); toggleNav(); });
+  navContainer.appendChild(el);
+});
+
+function goToSlide(n) {
+  if (n < 0 || n >= totalSlides || n === currentSlide) return;
+  const prev = currentSlide;
+  slides[prev].classList.remove('active');
+  currentSlide = n;
+  slides[currentSlide].classList.add('active');
+  updateUI();
+}
+function nextSlide() { goToSlide(currentSlide + 1); }
+function prevSlide() { goToSlide(currentSlide - 1); }
+
+function updateUI() {
+  document.getElementById('currentSlide').textContent = currentSlide + 1;
+  document.getElementById('progressFill').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+  document.querySelectorAll('.nav-chapter').forEach((el, i) => {
+    el.classList.toggle('active', chapters[i].slides.includes(currentSlide));
+  });
+  const isDark = slides[currentSlide].classList.contains('slide-divider') || slides[currentSlide].classList.contains('slide-cover');
+  const counter = document.querySelector('.slide-counter');
+  counter.style.color = isDark ? 'rgba(255,255,255,0.5)' : 'rgba(27,20,100,0.4)';
+  counter.style.background = isDark ? 'rgba(17,14,66,0.7)' : 'rgba(255,255,255,0.85)';
+  counter.style.borderColor = isDark ? 'rgba(46,234,163,0.15)' : 'rgba(27,20,100,0.1)';
+  document.querySelector('.slide-counter .current').style.color = isDark ? '#2EEAA3' : '#1B1464';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevSlide(); }
+  if (e.key === 'Escape') { const nav = document.getElementById('navSidebar'); if (nav.classList.contains('open')) toggleNav(); }
+  if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+});
+
+function toggleNav() { document.getElementById('navSidebar').classList.toggle('open'); }
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+
+document.querySelector('.slides-wrapper').addEventListener('click', (e) => {
+  if (e.target.closest('.nav-sidebar,.menu-toggle,.fs-btn,button,a')) return;
+  const x = e.clientX / window.innerWidth;
+  if (x > 0.65) nextSlide();
+  else if (x < 0.35) prevSlide();
+});
+
+updateUI();
+</script>
+</body>
+</html>
